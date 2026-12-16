@@ -1,0 +1,971 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+ xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+ xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+ xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+ id="Definitions_ozon_upd" targetNamespace="http://example.com/ozon-upd"
+ exporter="ozon-upd-bpmn">
+  <bpmn:collaboration id="Collaboration_ozon">
+    <bpmn:participant id="Participant_ozon" name="Формирование заказа для МП (Озон, УПД после отгрузки)" processRef="Process_ozon"/>
+  </bpmn:collaboration>
+  <bpmn:process id="Process_ozon" name="Формирование заказа для МП (Озон, УПД после отгрузки)" isExecutable="false">
+    <bpmn:documentation>As-is процесс поставки на Озон, когда УПД формируется после отгрузки. Дорожки — исполнители исходной схемы: аналитик, сотрудник екомм, Озон, УТ11, УТ10, WMS, склад, транспортный отдел.</bpmn:documentation>
+    <bpmn:laneSet id="LaneSet_ozon">
+      <bpmn:lane id="Lane_analyst" name="Аналитик">
+        <bpmn:flowNodeRef>start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_bi</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_ecomm" name="Сотрудник Екомм">
+        <bpmn:flowNodeRef>t_recv</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>gw_brand</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_ne</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>gw_type</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_types</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_barcode</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>gw_unit</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_564</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_mail</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_getpack</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_lk</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_tr1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_org</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_tr2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_auto</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_agree</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>gw_and</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_load</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_upd</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>gw_split</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_sales</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_ret</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_gtd</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>end_fl</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_ozon" name="ОЗОН">
+        <bpmn:flowNodeRef>t_accepted</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_act</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_ut11" name="УТ11">
+        <bpmn:flowNodeRef>t_order</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_cancel</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>end_cancel</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_select</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>gw_sale</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_fl</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_ul</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_ret_comm</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>end_ul</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_ut10" name="УТ10">
+        <bpmn:flowNodeRef>t_exchange</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_pull</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_req</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_doc</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_post</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>end_post</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_ut10_ret</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>end_ret</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_wms" name="WMS">
+        <bpmn:flowNodeRef>t_pack</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_sklad" name="Склад">
+        <bpmn:flowNodeRef>t_pick</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>gw_stock</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_close</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_shipdoc</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_stick</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_ship</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_transport" name="Транспортный отдел">
+        <bpmn:flowNodeRef>t_trans1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_trans2</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="start" name="">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="t_bi" name="Сформировать в BI состав и количество к отгрузке на МП и передать специалисту">
+      <bpmn:documentation>Аналитик формирует в BI состав и количество товара на МП и передаёт файл специалисту. Файл содержит перечень для подсорта (1, 2, 3) и для отгрузки коробами.</bpmn:documentation>
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="t_recv" name="1. Получить файл и разобрать по требованиям операции. Один файл на каждый МП">
+      <bpmn:documentation>Сотрудник екомм получает файл и разбирает его по требованиям каждой операции. Для каждого МП — свой файл.</bpmn:documentation>
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="gw_brand" name="Бренд">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="t_ne" name="2. Подсорт NE: остатки «NE резерв», затем перемещение на NE Зеленоград. Заявка = перемещение">
+      <bpmn:documentation>Для Nice&amp;Easy есть виртуальный склад «NE резерв»: физически товар в Зеленограде, в зоне Nais. Сначала смотрят остаток резерва, затем перемещают на NE Зеленоград. Заявка равна перемещению.</bpmn:documentation>
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="gw_type" name="Вид">
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+      <bpmn:outgoing>Flow_7</bpmn:outgoing>
+      <bpmn:outgoing>Flow_8</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="t_types" name="3. Заявка на перемещение с ЦС: онлайн-пикинг, розница, короба">
+      <bpmn:documentation>Файл разбирается для заявки на перемещение с центрального склада на склад МП: 1) онлайн-пикинг, 2) розница (нужно согласование с розницей), 3) короба.</bpmn:documentation>
+      <bpmn:incoming>Flow_7</bpmn:incoming>
+      <bpmn:outgoing>Flow_9</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="t_barcode" name="4. ШК товара (пикинг) или ШК короба. Добавить код склада МП, короб, цвет и размер">
+      <bpmn:documentation>Для пикинга (подсорт 1 и 2) берут ШК товара, для коробов — ШК короба. Добавляется кодировка склада МП, затем к ШК добавляется короб. В ШК есть цвет и размер.</bpmn:documentation>
+      <bpmn:incoming>Flow_8</bpmn:incoming>
+      <bpmn:incoming>Flow_9</bpmn:incoming>
+      <bpmn:outgoing>Flow_10</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="gw_unit" name="Ед.">
+      <bpmn:incoming>Flow_10</bpmn:incoming>
+      <bpmn:outgoing>Flow_11</bpmn:outgoing>
+      <bpmn:outgoing>Flow_12</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="t_order" name="8. Заказ клиента: поштучный отбор, загрузка ШК и количества. Номер заказа в УТ11">
+      <bpmn:documentation>В УТ11, в заказе клиента, табличная часть поштучного отбора. Загрузка внешним файлом: ШК и количество из файла аналитика. Возможна разбивка на 2 склада. Номер заказа присваивается в УТ11.</bpmn:documentation>
+      <bpmn:incoming>Flow_11</bpmn:incoming>
+      <bpmn:outgoing>Flow_13</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="t_564" name="5. Запустить обработку 000564 (есть только в УТ10)">
+      <bpmn:documentation>Специалист запускает обработку 000564. Обработка есть только в УТ10. Ветка коробов: УТ11 коробами не работает.</bpmn:documentation>
+      <bpmn:incoming>Flow_12</bpmn:incoming>
+      <bpmn:outgoing>Flow_14</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="t_exchange" name="9. Обмен из УТ11: номер в УТ10, деление на маркированный и немаркированный">
+      <bpmn:incoming>Flow_13</bpmn:incoming>
+      <bpmn:outgoing>Flow_16</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="t_pull" name="6. Подтянуть данные товара и выделить товар без маркировки">
+      <bpmn:documentation>Обработка подтягивает информацию о товаре и выделяет в том числе товар без маркировки.</bpmn:documentation>
+      <bpmn:incoming>Flow_14</bpmn:incoming>
+      <bpmn:outgoing>Flow_15</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="t_req" name="7. Заявка магазина на перемещение. План по регионам и складам МП">
+      <bpmn:documentation>Раздел УТ10: Документы — Запасы — Склад — заявки магазина на перемещение. План по регионам и складам МП заведён заранее.</bpmn:documentation>
+      <bpmn:incoming>Flow_15</bpmn:incoming>
+      <bpmn:outgoing>Flow_17</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="t_doc" name="Документ создан в УТ">
+      <bpmn:documentation>Документ заявки создан в УТ.</bpmn:documentation>
+      <bpmn:incoming>Flow_16</bpmn:incoming>
+      <bpmn:incoming>Flow_17</bpmn:incoming>
+      <bpmn:outgoing>Flow_18</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="t_mail" name="10. Письмо на склад: номера заявок и склады, куда везти">
+      <bpmn:documentation>Специалист пишет на склад письмо с номерами заявок и складами назначения.</bpmn:documentation>
+      <bpmn:incoming>Flow_18</bpmn:incoming>
+      <bpmn:outgoing>Flow_19</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:manualTask id="t_pick" name="11. Отобрать товар под заявку в WMS. Заявки не корректируются">
+      <bpmn:documentation>Склад отбирает товар под заявку, сборка идёт в WMS. Если товара не хватает, заявку не корректируют: у заказа клиента будет статус «Отменено».</bpmn:documentation>
+      <bpmn:incoming>Flow_19</bpmn:incoming>
+      <bpmn:outgoing>Flow_20</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:exclusiveGateway id="gw_stock" name="Хватает?">
+      <bpmn:incoming>Flow_20</bpmn:incoming>
+      <bpmn:outgoing>Flow_21</bpmn:outgoing>
+      <bpmn:outgoing>Flow_23</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="t_cancel" name="Статус заказа клиента «Отменено»">
+      <bpmn:documentation>В заказе клиента (УТ11) ставится статус «Отменено». Заявки не правятся.</bpmn:documentation>
+      <bpmn:incoming>Flow_21</bpmn:incoming>
+      <bpmn:outgoing>Flow_22</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="end_cancel" name="Заказ отменён">
+      <bpmn:incoming>Flow_22</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:manualTask id="t_close" name="12. Закрыть заявку в УТ и сообщить количество паллет">
+      <bpmn:documentation>Кладовщик закрывает заявку в УТ и сообщает количество паллет.</bpmn:documentation>
+      <bpmn:incoming>Flow_23</bpmn:incoming>
+      <bpmn:outgoing>Flow_24</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:userTask id="t_trans1" name="12а. Сообщить количество грузомест и машин">
+      <bpmn:documentation>Транспортный отдел отвечает, сколько грузомест и машин.</bpmn:documentation>
+      <bpmn:incoming>Flow_24</bpmn:incoming>
+      <bpmn:outgoing>Flow_25</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:manualTask id="t_shipdoc" name="12. Документ «Отгрузка со склада» в УТ10. Привязать машины к упаковочному листу">
+      <bpmn:documentation>Кладовщик создаёт в УТ10 документ «Отгрузка со склада» и привязывает к упаковочному листу количество машин. Из этого документа формируется ТТН.</bpmn:documentation>
+      <bpmn:incoming>Flow_25</bpmn:incoming>
+      <bpmn:outgoing>Flow_26</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:serviceTask id="t_pack" name="12. Упаковочный лист: грузоместо, ШК паллеты, количество. Письмо на почту МП">
+      <bpmn:documentation>WMS формирует упаковочный лист (грузоместо, ШК паллеты, количество) и автоматически отправляет его на почту специалистам МП. КИЗ в листе нет.</bpmn:documentation>
+      <bpmn:incoming>Flow_26</bpmn:incoming>
+      <bpmn:outgoing>Flow_27</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="t_getpack" name="13. Получить письмо (объём, паллеты) и упаковочный лист. КИЗ в листе нет">
+      <bpmn:documentation>Сотрудник получает письмо с объёмом и паллетами и упаковочный лист.</bpmn:documentation>
+      <bpmn:incoming>Flow_27</bpmn:incoming>
+      <bpmn:outgoing>Flow_28</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="t_lk" name="14. Разместить заявку на отгрузку в личном кабинете МП">
+      <bpmn:documentation>Специалист размещает заявку на отгрузку в личном кабинете МП. NE и Zolla — отдельные поставки и отдельные кабинеты.</bpmn:documentation>
+      <bpmn:incoming>Flow_28</bpmn:incoming>
+      <bpmn:outgoing>Flow_29</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="t_tr1" name="15. Преобразование 1: артикул в упаковочный лист, к артикулу привязан ID Озон">
+      <bpmn:documentation>Преобразование 1: к файлу упаковочного листа добавляется артикул, к артикулу привязан ID Озон.</bpmn:documentation>
+      <bpmn:incoming>Flow_29</bpmn:incoming>
+      <bpmn:outgoing>Flow_30</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="t_org" name="16. Склад выгрузки, тайм-слот, дата и паллеты. Добавить ШК грузоместа Озон">
+      <bpmn:documentation>Озон предлагает склады выгрузки, тайм-слоты, даты и число паллет. В заявку нужно добавить ШК грузоместа, который формирует Озон.</bpmn:documentation>
+      <bpmn:incoming>Flow_30</bpmn:incoming>
+      <bpmn:outgoing>Flow_31</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="t_tr2" name="17. Преобразование 2: ШК Озон на паллеты, выгрузить Excel и отправить PDF на склад">
+      <bpmn:documentation>Преобразование 2: вносят число паллет нашего склада, в ЛК генерируют ШК Озон, выгружают Excel и отправляют на склад PDF для сборки. В файле есть наш ШК грузоместа и ШК Озон.</bpmn:documentation>
+      <bpmn:incoming>Flow_31</bpmn:incoming>
+      <bpmn:outgoing>Flow_32</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:manualTask id="t_stick" name="18. Наклеить ШК Озон на наши паллеты">
+      <bpmn:documentation>Склад наклеивает ШК Озон на паллеты.</bpmn:documentation>
+      <bpmn:incoming>Flow_32</bpmn:incoming>
+      <bpmn:outgoing>Flow_33</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:userTask id="t_trans2" name="19. Передать данные по авто в день отгрузки">
+      <bpmn:documentation>В день отгрузки транспорт передаёт данные по машине.</bpmn:documentation>
+      <bpmn:incoming>Flow_33</bpmn:incoming>
+      <bpmn:outgoing>Flow_34</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="t_auto" name="19. Получить от транспорта данные по авто в день отгрузки">
+      <bpmn:documentation>Сотрудник получает от транспортного отдела данные по авто в день отгрузки.</bpmn:documentation>
+      <bpmn:incoming>Flow_34</bpmn:incoming>
+      <bpmn:outgoing>Flow_35</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:manualTask id="t_ship" name="20. Отгрузка">
+      <bpmn:documentation>Склад отгружает поставку.</bpmn:documentation>
+      <bpmn:incoming>Flow_35</bpmn:incoming>
+      <bpmn:outgoing>Flow_36</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:manualTask id="t_accepted" name="Принять товар. Озон принимает поставку всегда">
+      <bpmn:documentation>Озон принимает товар. На схеме зафиксировано: Озон поставку принимает всегда.</bpmn:documentation>
+      <bpmn:incoming>Flow_36</bpmn:incoming>
+      <bpmn:outgoing>Flow_37</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:userTask id="t_act" name="Разместить акт приёмки в личном кабинете">
+      <bpmn:documentation>Озон размещает акт приёмки в личном кабинете.</bpmn:documentation>
+      <bpmn:incoming>Flow_37</bpmn:incoming>
+      <bpmn:outgoing>Flow_38</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="t_agree" name="21. В акте приёмки нажать «Согласовано»">
+      <bpmn:documentation>Специалист МП в акте приёмки нажимает «Согласовано». На исходной схеме этот шаг помечен номером 2.</bpmn:documentation>
+      <bpmn:incoming>Flow_38</bpmn:incoming>
+      <bpmn:outgoing>Flow_39</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:parallelGateway id="gw_and" name="+">
+      <bpmn:incoming>Flow_39</bpmn:incoming>
+      <bpmn:outgoing>Flow_40</bpmn:outgoing>
+      <bpmn:outgoing>Flow_41</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:userTask id="t_load" name="23. Загрузить акт приёмки обработкой 00911 и сверить принятое количество">
+      <bpmn:documentation>Специалист загружает в УТ10 акты приёмки обработкой 00911 (артикул, ШК, принятое количество) и сверяет количество.</bpmn:documentation>
+      <bpmn:incoming>Flow_40</bpmn:incoming>
+      <bpmn:outgoing>Flow_42</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="t_upd" name="24. Сформировать УПД из акта (КИЗ уже есть) и выгрузить XML в Диадок">
+      <bpmn:documentation>Из акта приёмки в ЛК Озон формируется УПД, в нём есть КИЗ (появились при приёмке, они на товаре). XML выгружается в Диадок. На схеме переход помечен «Период N».</bpmn:documentation>
+      <bpmn:incoming>Flow_41</bpmn:incoming>
+      <bpmn:outgoing>Flow_44</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="t_post" name="23. Оприходование 0911: поступление товара и к реализациям (короб). КИЗ из акта">
+      <bpmn:documentation>Обработка «Групповое оприходование отгрузки товаров v2_1», номер 0911. Поступление товаров, в том числе к реализациям (короб). КИЗ появляются в штучном акте приёмки.</bpmn:documentation>
+      <bpmn:incoming>Flow_42</bpmn:incoming>
+      <bpmn:outgoing>Flow_43</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="end_post" name="Поступление в УТ10">
+      <bpmn:incoming>Flow_43</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:inclusiveGateway id="gw_split" name="○">
+      <bpmn:incoming>Flow_44</bpmn:incoming>
+      <bpmn:outgoing>Flow_45</bpmn:outgoing>
+      <bpmn:outgoing>Flow_46</bpmn:outgoing>
+    </bpmn:inclusiveGateway>
+    <bpmn:userTask id="t_sales" name="25. Раз в месяц загрузить из ЛК продажи и возвраты в 1С">
+      <bpmn:documentation>Раз в месяц специалист загружает в 1С данные о продажах и возвратах МП из личного кабинета.</bpmn:documentation>
+      <bpmn:incoming>Flow_45</bpmn:incoming>
+      <bpmn:outgoing>Flow_47</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="t_ret" name="30. Возврат товара с МП">
+      <bpmn:documentation>Возврат товара с маркетплейса.</bpmn:documentation>
+      <bpmn:incoming>Flow_46</bpmn:incoming>
+      <bpmn:outgoing>Flow_48</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="t_select" name="26. Отбор: продажи ЮЛ, продажи ФЛ, возврат ФЛ. Документы из Excel (ШК, количество, цена)">
+      <bpmn:documentation>В УТ11 обработка «Создание документов на основании данных Excel»: ШК, количество и цена. Отбор делит строки на продажи ЮЛ, продажи ФЛ и возврат ФЛ.</bpmn:documentation>
+      <bpmn:incoming>Flow_47</bpmn:incoming>
+      <bpmn:outgoing>Flow_50</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="t_ut10_ret" name="31. Реализация = количество по УПД. Поступление = фактический приход на наш склад">
+      <bpmn:documentation>Сейчас возврат проводят в УТ10. Реализация равна количеству по УПД от МП. Поступление равно фактическому приходу товара на наш склад.</bpmn:documentation>
+      <bpmn:incoming>Flow_48</bpmn:incoming>
+      <bpmn:outgoing>Flow_49</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="end_ret" name="Возврат отражён">
+      <bpmn:incoming>Flow_49</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:inclusiveGateway id="gw_sale" name="○">
+      <bpmn:incoming>Flow_50</bpmn:incoming>
+      <bpmn:outgoing>Flow_51</bpmn:outgoing>
+      <bpmn:outgoing>Flow_52</bpmn:outgoing>
+    </bpmn:inclusiveGateway>
+    <bpmn:serviceTask id="t_fl" name="28. Реализация товаров и услуг через комиссионера">
+      <bpmn:documentation>В УТ11 формируется «Реализация товаров и услуг через комиссионера».</bpmn:documentation>
+      <bpmn:incoming>Flow_51</bpmn:incoming>
+      <bpmn:outgoing>Flow_53</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:manualTask id="t_ul" name="27. Продажи ЮЛ: «Создание документов Озон», ручной режим">
+      <bpmn:documentation>Продажи юридического лица: обработка «Создание документов Озон», ручной режим.</bpmn:documentation>
+      <bpmn:incoming>Flow_52</bpmn:incoming>
+      <bpmn:outgoing>Flow_56</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:manualTask id="t_ret_comm" name="28. Возврат товаров через комиссионера, вручную">
+      <bpmn:documentation>«Возврат товаров через комиссионера» проводится вручную.</bpmn:documentation>
+      <bpmn:incoming>Flow_53</bpmn:incoming>
+      <bpmn:outgoing>Flow_54</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:endEvent id="end_ul" name="Документы ЮЛ">
+      <bpmn:incoming>Flow_56</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:userTask id="t_gtd" name="29. В возврате указать ГТД и страну. Кнопка заполняет только часть строк">
+      <bpmn:documentation>В возврате через комиссионера ГТД и страна происхождения пока заполняются вручную: кнопка «Заполнить ГТД» закрывает только часть строк.</bpmn:documentation>
+      <bpmn:incoming>Flow_54</bpmn:incoming>
+      <bpmn:outgoing>Flow_55</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="end_fl" name="Документы ФЛ">
+      <bpmn:incoming>Flow_55</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:dataObjectReference id="do_req" name="Заявка на перемещение" dataObjectRef="do_req_obj"/>
+    <bpmn:dataObject id="do_req_obj"/>
+    <bpmn:dataObjectReference id="do_ttn" name="ТТН" dataObjectRef="do_ttn_obj"/>
+    <bpmn:dataObject id="do_ttn_obj"/>
+    <bpmn:dataObjectReference id="do_pack" name="Упаковочный лист" dataObjectRef="do_pack_obj"/>
+    <bpmn:dataObject id="do_pack_obj"/>
+    <bpmn:dataObjectReference id="do_pdf" name="PDF ШК Озон" dataObjectRef="do_pdf_obj"/>
+    <bpmn:dataObject id="do_pdf_obj"/>
+    <bpmn:dataObjectReference id="do_act" name="Акт приёмки" dataObjectRef="do_act_obj"/>
+    <bpmn:dataObject id="do_act_obj"/>
+    <bpmn:textAnnotation id="note_src">
+      <bpmn:text>Источники: co-ssas01, TotalNet, 1С, МП, OMS, WMS. В файле подсорт и отгрузка коробами</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:textAnnotation id="note_brand">
+      <bpmn:text>NE и Zolla — отдельные поставки и два личных кабинета</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:textAnnotation id="note_retail">
+      <bpmn:text>Розничный подсорт нужно согласовать с розницей</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="start" targetRef="t_bi"/>
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="t_bi" targetRef="t_recv"/>
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="t_recv" targetRef="gw_brand"/>
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="gw_brand" targetRef="t_ne" name="Nice&amp;Easy"/>
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="gw_brand" targetRef="gw_type" name="Zolla"/>
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="t_ne" targetRef="gw_type"/>
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="gw_type" targetRef="t_types" name="Подсорт"/>
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="gw_type" targetRef="t_barcode" name="Коробами"/>
+    <bpmn:sequenceFlow id="Flow_9" sourceRef="t_types" targetRef="t_barcode"/>
+    <bpmn:sequenceFlow id="Flow_10" sourceRef="t_barcode" targetRef="gw_unit"/>
+    <bpmn:sequenceFlow id="Flow_11" sourceRef="gw_unit" targetRef="t_order" name="Поштучно"/>
+    <bpmn:sequenceFlow id="Flow_12" sourceRef="gw_unit" targetRef="t_564" name="Коробами"/>
+    <bpmn:sequenceFlow id="Flow_13" sourceRef="t_order" targetRef="t_exchange"/>
+    <bpmn:sequenceFlow id="Flow_14" sourceRef="t_564" targetRef="t_pull"/>
+    <bpmn:sequenceFlow id="Flow_15" sourceRef="t_pull" targetRef="t_req"/>
+    <bpmn:sequenceFlow id="Flow_16" sourceRef="t_exchange" targetRef="t_doc"/>
+    <bpmn:sequenceFlow id="Flow_17" sourceRef="t_req" targetRef="t_doc"/>
+    <bpmn:sequenceFlow id="Flow_18" sourceRef="t_doc" targetRef="t_mail"/>
+    <bpmn:sequenceFlow id="Flow_19" sourceRef="t_mail" targetRef="t_pick"/>
+    <bpmn:sequenceFlow id="Flow_20" sourceRef="t_pick" targetRef="gw_stock"/>
+    <bpmn:sequenceFlow id="Flow_21" sourceRef="gw_stock" targetRef="t_cancel" name="Нет"/>
+    <bpmn:sequenceFlow id="Flow_22" sourceRef="t_cancel" targetRef="end_cancel"/>
+    <bpmn:sequenceFlow id="Flow_23" sourceRef="gw_stock" targetRef="t_close" name="Да"/>
+    <bpmn:sequenceFlow id="Flow_24" sourceRef="t_close" targetRef="t_trans1"/>
+    <bpmn:sequenceFlow id="Flow_25" sourceRef="t_trans1" targetRef="t_shipdoc"/>
+    <bpmn:sequenceFlow id="Flow_26" sourceRef="t_shipdoc" targetRef="t_pack"/>
+    <bpmn:sequenceFlow id="Flow_27" sourceRef="t_pack" targetRef="t_getpack"/>
+    <bpmn:sequenceFlow id="Flow_28" sourceRef="t_getpack" targetRef="t_lk"/>
+    <bpmn:sequenceFlow id="Flow_29" sourceRef="t_lk" targetRef="t_tr1"/>
+    <bpmn:sequenceFlow id="Flow_30" sourceRef="t_tr1" targetRef="t_org"/>
+    <bpmn:sequenceFlow id="Flow_31" sourceRef="t_org" targetRef="t_tr2"/>
+    <bpmn:sequenceFlow id="Flow_32" sourceRef="t_tr2" targetRef="t_stick"/>
+    <bpmn:sequenceFlow id="Flow_33" sourceRef="t_stick" targetRef="t_trans2"/>
+    <bpmn:sequenceFlow id="Flow_34" sourceRef="t_trans2" targetRef="t_auto"/>
+    <bpmn:sequenceFlow id="Flow_35" sourceRef="t_auto" targetRef="t_ship"/>
+    <bpmn:sequenceFlow id="Flow_36" sourceRef="t_ship" targetRef="t_accepted"/>
+    <bpmn:sequenceFlow id="Flow_37" sourceRef="t_accepted" targetRef="t_act"/>
+    <bpmn:sequenceFlow id="Flow_38" sourceRef="t_act" targetRef="t_agree"/>
+    <bpmn:sequenceFlow id="Flow_39" sourceRef="t_agree" targetRef="gw_and"/>
+    <bpmn:sequenceFlow id="Flow_40" sourceRef="gw_and" targetRef="t_load"/>
+    <bpmn:sequenceFlow id="Flow_41" sourceRef="gw_and" targetRef="t_upd"/>
+    <bpmn:sequenceFlow id="Flow_42" sourceRef="t_load" targetRef="t_post"/>
+    <bpmn:sequenceFlow id="Flow_43" sourceRef="t_post" targetRef="end_post"/>
+    <bpmn:sequenceFlow id="Flow_44" sourceRef="t_upd" targetRef="gw_split"/>
+    <bpmn:sequenceFlow id="Flow_45" sourceRef="gw_split" targetRef="t_sales" name="Продажи"/>
+    <bpmn:sequenceFlow id="Flow_46" sourceRef="gw_split" targetRef="t_ret" name="Возврат"/>
+    <bpmn:sequenceFlow id="Flow_47" sourceRef="t_sales" targetRef="t_select"/>
+    <bpmn:sequenceFlow id="Flow_48" sourceRef="t_ret" targetRef="t_ut10_ret"/>
+    <bpmn:sequenceFlow id="Flow_49" sourceRef="t_ut10_ret" targetRef="end_ret"/>
+    <bpmn:sequenceFlow id="Flow_50" sourceRef="t_select" targetRef="gw_sale"/>
+    <bpmn:sequenceFlow id="Flow_51" sourceRef="gw_sale" targetRef="t_fl" name="ФЛ"/>
+    <bpmn:sequenceFlow id="Flow_52" sourceRef="gw_sale" targetRef="t_ul" name="ЮЛ"/>
+    <bpmn:sequenceFlow id="Flow_53" sourceRef="t_fl" targetRef="t_ret_comm"/>
+    <bpmn:sequenceFlow id="Flow_54" sourceRef="t_ret_comm" targetRef="t_gtd"/>
+    <bpmn:sequenceFlow id="Flow_55" sourceRef="t_gtd" targetRef="end_fl"/>
+    <bpmn:sequenceFlow id="Flow_56" sourceRef="t_ul" targetRef="end_ul"/>
+    <bpmn:association id="Assoc_1" sourceRef="t_bi" targetRef="note_src"/>
+    <bpmn:association id="Assoc_2" sourceRef="t_req" targetRef="do_req"/>
+    <bpmn:association id="Assoc_3" sourceRef="t_shipdoc" targetRef="do_ttn"/>
+    <bpmn:association id="Assoc_4" sourceRef="t_pack" targetRef="do_pack"/>
+    <bpmn:association id="Assoc_5" sourceRef="t_tr2" targetRef="do_pdf"/>
+    <bpmn:association id="Assoc_6" sourceRef="t_act" targetRef="do_act"/>
+    <bpmn:association id="Assoc_7" sourceRef="t_types" targetRef="note_retail"/>
+    <bpmn:association id="Assoc_8" sourceRef="gw_brand" targetRef="note_brand"/>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_ozon">
+    <bpmndi:BPMNPlane id="Plane_ozon" bpmnElement="Collaboration_ozon">
+      <bpmndi:BPMNShape id="Shape_Participant" bpmnElement="Participant_ozon" isHorizontal="true">
+        <dc:Bounds x="16" y="86" width="9402" height="1648"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_analyst" bpmnElement="Lane_analyst" isHorizontal="true">
+        <dc:Bounds x="50" y="86" width="9368" height="196"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_ecomm" bpmnElement="Lane_ecomm" isHorizontal="true">
+        <dc:Bounds x="50" y="282" width="9368" height="248"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_ozon" bpmnElement="Lane_ozon" isHorizontal="true">
+        <dc:Bounds x="50" y="530" width="9368" height="160"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_ut11" bpmnElement="Lane_ut11" isHorizontal="true">
+        <dc:Bounds x="50" y="690" width="9368" height="248"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_ut10" bpmnElement="Lane_ut10" isHorizontal="true">
+        <dc:Bounds x="50" y="938" width="9368" height="248"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_wms" bpmnElement="Lane_wms" isHorizontal="true">
+        <dc:Bounds x="50" y="1186" width="9368" height="200"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_sklad" bpmnElement="Lane_sklad" isHorizontal="true">
+        <dc:Bounds x="50" y="1386" width="9368" height="200"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_transport" bpmnElement="Lane_transport" isHorizontal="true">
+        <dc:Bounds x="50" y="1586" width="9368" height="148"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_start" bpmnElement="start">
+        <dc:Bounds x="176" y="102" width="34" height="34"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_t_bi" bpmnElement="t_bi">
+        <dc:Bounds x="319" y="102" width="176" height="62"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_t_recv" bpmnElement="t_recv">
+        <dc:Bounds x="747" y="317" width="176" height="62"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_gw_brand" bpmnElement="gw_brand">
+        <dc:Bounds x="1024" y="323" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_t_ne" bpmnElement="t_ne">
+        <dc:Bounds x="1175" y="430" width="176" height="68"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_gw_type" bpmnElement="gw_type">
+        <dc:Bounds x="1452" y="323" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_t_types" bpmnElement="t_types">
+        <dc:Bounds x="1603" y="317" width="176" height="62"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_t_barcode" bpmnElement="t_barcode">
+        <dc:Bounds x="1817" y="317" width="176" height="62"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_gw_unit" bpmnElement="gw_unit">
+        <dc:Bounds x="2094" y="323" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_t_order" bpmnElement="t_order">
+        <dc:Bounds x="2245" y="722" width="176" height="68"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_t_564" bpmnElement="t_564">
+        <dc:Bounds x="2245" y="433" width="176" height="62"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_t_exchange" bpmnElement="t_exchange">
+        <dc:Bounds x="2459" y="970" width="176" height="68"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_t_pull" bpmnElement="t_pull">
+        <dc:Bounds x="2459" y="1089" width="176" height="62"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_t_req" bpmnElement="t_req">
+        <dc:Bounds x="2673" y="1089" width="176" height="62"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_t_doc" bpmnElement="t_doc">
+        <dc:Bounds x="2887" y="973" width="176" height="62"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_t_mail" bpmnElement="t_mail">
+        <dc:Bounds x="3101" y="317" width="176" height="62"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_t_pick" bpmnElement="t_pick">
+        <dc:Bounds x="3315" y="1402" width="176" height="62"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_gw_stock" bpmnElement="gw_stock">
+        <dc:Bounds x="3592" y="1402" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_t_cancel" bpmnElement="t_cancel">
+        <dc:Bounds x="3743" y="841" width="176" height="62"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_end_cancel" bpmnElement="end_cancel">
+        <dc:Bounds x="4027" y="854" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_t_close" bpmnElement="t_close">
+        <dc:Bounds x="3743" y="1402" width="176" height="62"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_t_trans1" bpmnElement="t_trans1">
+        <dc:Bounds x="3957" y="1602" width="176" height="62"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_t_shipdoc" bpmnElement="t_shipdoc">
+        <dc:Bounds x="4171" y="1402" width="176" height="62"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_t_pack" bpmnElement="t_pack">
+        <dc:Bounds x="4385" y="1202" width="176" height="68"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_t_getpack" bpmnElement="t_getpack">
+        <dc:Bounds x="4599" y="317" width="176" height="62"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_t_lk" bpmnElement="t_lk">
+        <dc:Bounds x="4813" y="317" width="176" height="62"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_t_tr1" bpmnElement="t_tr1">
+        <dc:Bounds x="5027" y="317" width="176" height="62"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_t_org" bpmnElement="t_org">
+        <dc:Bounds x="5241" y="317" width="176" height="62"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_t_tr2" bpmnElement="t_tr2">
+        <dc:Bounds x="5455" y="314" width="176" height="68"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_t_stick" bpmnElement="t_stick">
+        <dc:Bounds x="5669" y="1402" width="176" height="62"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_t_trans2" bpmnElement="t_trans2">
+        <dc:Bounds x="5883" y="1602" width="176" height="62"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_t_auto" bpmnElement="t_auto">
+        <dc:Bounds x="6097" y="317" width="176" height="62"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_t_ship" bpmnElement="t_ship">
+        <dc:Bounds x="6311" y="1402" width="176" height="62"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_t_accepted" bpmnElement="t_accepted">
+        <dc:Bounds x="6525" y="546" width="176" height="62"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_t_act" bpmnElement="t_act">
+        <dc:Bounds x="6739" y="546" width="176" height="62"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_t_agree" bpmnElement="t_agree">
+        <dc:Bounds x="6953" y="317" width="176" height="62"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_gw_and" bpmnElement="gw_and">
+        <dc:Bounds x="7230" y="381" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_t_load" bpmnElement="t_load">
+        <dc:Bounds x="7381" y="317" width="176" height="62"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_t_upd" bpmnElement="t_upd">
+        <dc:Bounds x="7381" y="433" width="176" height="62"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_t_post" bpmnElement="t_post">
+        <dc:Bounds x="7595" y="970" width="176" height="68"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_end_post" bpmnElement="end_post">
+        <dc:Bounds x="7879" y="986" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_gw_split" bpmnElement="gw_split">
+        <dc:Bounds x="7658" y="439" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_t_sales" bpmnElement="t_sales">
+        <dc:Bounds x="7809" y="317" width="176" height="62"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_t_ret" bpmnElement="t_ret">
+        <dc:Bounds x="7809" y="433" width="176" height="62"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_t_select" bpmnElement="t_select">
+        <dc:Bounds x="8023" y="722" width="176" height="68"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_t_ut10_ret" bpmnElement="t_ut10_ret">
+        <dc:Bounds x="8023" y="1086" width="176" height="68"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_end_ret" bpmnElement="end_ret">
+        <dc:Bounds x="8307" y="1102" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_gw_sale" bpmnElement="gw_sale">
+        <dc:Bounds x="8300" y="789" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_t_fl" bpmnElement="t_fl">
+        <dc:Bounds x="8451" y="725" width="176" height="62"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_t_ul" bpmnElement="t_ul">
+        <dc:Bounds x="8451" y="841" width="176" height="62"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_t_ret_comm" bpmnElement="t_ret_comm">
+        <dc:Bounds x="8665" y="725" width="176" height="62"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_end_ul" bpmnElement="end_ul">
+        <dc:Bounds x="8735" y="854" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_t_gtd" bpmnElement="t_gtd">
+        <dc:Bounds x="8879" y="317" width="176" height="62"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_end_fl" bpmnElement="end_fl">
+        <dc:Bounds x="9163" y="330" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_note_src" bpmnElement="note_src">
+        <dc:Bounds x="323" y="214" width="168" height="60"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_note_brand" bpmnElement="note_brand">
+        <dc:Bounds x="751" y="440" width="168" height="48"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_note_retail" bpmnElement="note_retail">
+        <dc:Bounds x="1607" y="440" width="168" height="48"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_do_req" bpmnElement="do_req">
+        <dc:Bounds x="2916" y="1094" width="118" height="52"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_do_ttn" bpmnElement="do_ttn">
+        <dc:Bounds x="4200" y="1526" width="118" height="52"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_do_pack" bpmnElement="do_pack">
+        <dc:Bounds x="4414" y="1326" width="118" height="52"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_do_pdf" bpmnElement="do_pdf">
+        <dc:Bounds x="5484" y="438" width="118" height="52"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_do_act" bpmnElement="do_act">
+        <dc:Bounds x="6768" y="630" width="118" height="52"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_Flow_1" bpmnElement="Flow_1">
+        <di:waypoint x="210" y="119"/>
+        <di:waypoint x="226" y="119"/>
+        <di:waypoint x="226" y="133"/>
+        <di:waypoint x="319" y="133"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_2" bpmnElement="Flow_2">
+        <di:waypoint x="495" y="133"/>
+        <di:waypoint x="511" y="133"/>
+        <di:waypoint x="511" y="348"/>
+        <di:waypoint x="747" y="348"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_3" bpmnElement="Flow_3">
+        <di:waypoint x="923" y="348"/>
+        <di:waypoint x="1024" y="348"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_4" bpmnElement="Flow_4">
+        <di:waypoint x="1049" y="373"/>
+        <di:waypoint x="1049" y="406"/>
+        <di:waypoint x="1175" y="406"/>
+        <di:waypoint x="1175" y="464"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_5" bpmnElement="Flow_5">
+        <di:waypoint x="1074" y="348"/>
+        <di:waypoint x="1452" y="348"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_6" bpmnElement="Flow_6">
+        <di:waypoint x="1351" y="464"/>
+        <di:waypoint x="1351" y="406"/>
+        <di:waypoint x="1477" y="406"/>
+        <di:waypoint x="1477" y="373"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_7" bpmnElement="Flow_7">
+        <di:waypoint x="1502" y="348"/>
+        <di:waypoint x="1603" y="348"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_8" bpmnElement="Flow_8">
+        <di:waypoint x="1477" y="373"/>
+        <di:waypoint x="1477" y="406"/>
+        <di:waypoint x="1905" y="406"/>
+        <di:waypoint x="1905" y="379"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_9" bpmnElement="Flow_9">
+        <di:waypoint x="1779" y="348"/>
+        <di:waypoint x="1817" y="348"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_10" bpmnElement="Flow_10">
+        <di:waypoint x="1993" y="348"/>
+        <di:waypoint x="2094" y="348"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_11" bpmnElement="Flow_11">
+        <di:waypoint x="2119" y="373"/>
+        <di:waypoint x="2214" y="373"/>
+        <di:waypoint x="2214" y="722"/>
+        <di:waypoint x="2333" y="722"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_12" bpmnElement="Flow_12">
+        <di:waypoint x="2119" y="373"/>
+        <di:waypoint x="2119" y="406"/>
+        <di:waypoint x="2333" y="406"/>
+        <di:waypoint x="2333" y="433"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_13" bpmnElement="Flow_13">
+        <di:waypoint x="2333" y="790"/>
+        <di:waypoint x="2428" y="790"/>
+        <di:waypoint x="2428" y="970"/>
+        <di:waypoint x="2547" y="970"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_14" bpmnElement="Flow_14">
+        <di:waypoint x="2333" y="495"/>
+        <di:waypoint x="2428" y="495"/>
+        <di:waypoint x="2428" y="1089"/>
+        <di:waypoint x="2547" y="1089"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_15" bpmnElement="Flow_15">
+        <di:waypoint x="2635" y="1120"/>
+        <di:waypoint x="2673" y="1120"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_16" bpmnElement="Flow_16">
+        <di:waypoint x="2635" y="1004"/>
+        <di:waypoint x="2887" y="1004"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_17" bpmnElement="Flow_17">
+        <di:waypoint x="2761" y="1089"/>
+        <di:waypoint x="2761" y="1062"/>
+        <di:waypoint x="2975" y="1062"/>
+        <di:waypoint x="2975" y="1035"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_18" bpmnElement="Flow_18">
+        <di:waypoint x="2975" y="973"/>
+        <di:waypoint x="3070" y="973"/>
+        <di:waypoint x="3070" y="379"/>
+        <di:waypoint x="3189" y="379"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_19" bpmnElement="Flow_19">
+        <di:waypoint x="3189" y="379"/>
+        <di:waypoint x="3284" y="379"/>
+        <di:waypoint x="3284" y="1402"/>
+        <di:waypoint x="3403" y="1402"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_20" bpmnElement="Flow_20">
+        <di:waypoint x="3491" y="1433"/>
+        <di:waypoint x="3507" y="1433"/>
+        <di:waypoint x="3507" y="1427"/>
+        <di:waypoint x="3592" y="1427"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_21" bpmnElement="Flow_21">
+        <di:waypoint x="3617" y="1402"/>
+        <di:waypoint x="3712" y="1402"/>
+        <di:waypoint x="3712" y="903"/>
+        <di:waypoint x="3831" y="903"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_22" bpmnElement="Flow_22">
+        <di:waypoint x="3919" y="872"/>
+        <di:waypoint x="4027" y="872"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_23" bpmnElement="Flow_23">
+        <di:waypoint x="3642" y="1427"/>
+        <di:waypoint x="3658" y="1427"/>
+        <di:waypoint x="3658" y="1433"/>
+        <di:waypoint x="3743" y="1433"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_24" bpmnElement="Flow_24">
+        <di:waypoint x="3831" y="1464"/>
+        <di:waypoint x="3926" y="1464"/>
+        <di:waypoint x="3926" y="1602"/>
+        <di:waypoint x="4045" y="1602"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_25" bpmnElement="Flow_25">
+        <di:waypoint x="4045" y="1602"/>
+        <di:waypoint x="4140" y="1602"/>
+        <di:waypoint x="4140" y="1464"/>
+        <di:waypoint x="4259" y="1464"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_26" bpmnElement="Flow_26">
+        <di:waypoint x="4259" y="1402"/>
+        <di:waypoint x="4354" y="1402"/>
+        <di:waypoint x="4354" y="1270"/>
+        <di:waypoint x="4473" y="1270"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_27" bpmnElement="Flow_27">
+        <di:waypoint x="4473" y="1202"/>
+        <di:waypoint x="4568" y="1202"/>
+        <di:waypoint x="4568" y="379"/>
+        <di:waypoint x="4687" y="379"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_28" bpmnElement="Flow_28">
+        <di:waypoint x="4775" y="348"/>
+        <di:waypoint x="4813" y="348"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_29" bpmnElement="Flow_29">
+        <di:waypoint x="4989" y="348"/>
+        <di:waypoint x="5027" y="348"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_30" bpmnElement="Flow_30">
+        <di:waypoint x="5203" y="348"/>
+        <di:waypoint x="5241" y="348"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_31" bpmnElement="Flow_31">
+        <di:waypoint x="5417" y="348"/>
+        <di:waypoint x="5455" y="348"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_32" bpmnElement="Flow_32">
+        <di:waypoint x="5543" y="382"/>
+        <di:waypoint x="5638" y="382"/>
+        <di:waypoint x="5638" y="1402"/>
+        <di:waypoint x="5757" y="1402"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_33" bpmnElement="Flow_33">
+        <di:waypoint x="5757" y="1464"/>
+        <di:waypoint x="5852" y="1464"/>
+        <di:waypoint x="5852" y="1602"/>
+        <di:waypoint x="5971" y="1602"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_34" bpmnElement="Flow_34">
+        <di:waypoint x="5971" y="1602"/>
+        <di:waypoint x="6066" y="1602"/>
+        <di:waypoint x="6066" y="379"/>
+        <di:waypoint x="6185" y="379"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_35" bpmnElement="Flow_35">
+        <di:waypoint x="6185" y="379"/>
+        <di:waypoint x="6280" y="379"/>
+        <di:waypoint x="6280" y="1402"/>
+        <di:waypoint x="6399" y="1402"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_36" bpmnElement="Flow_36">
+        <di:waypoint x="6399" y="1402"/>
+        <di:waypoint x="6494" y="1402"/>
+        <di:waypoint x="6494" y="608"/>
+        <di:waypoint x="6613" y="608"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_37" bpmnElement="Flow_37">
+        <di:waypoint x="6701" y="577"/>
+        <di:waypoint x="6739" y="577"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_38" bpmnElement="Flow_38">
+        <di:waypoint x="6827" y="546"/>
+        <di:waypoint x="6922" y="546"/>
+        <di:waypoint x="6922" y="379"/>
+        <di:waypoint x="7041" y="379"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_39" bpmnElement="Flow_39">
+        <di:waypoint x="7129" y="348"/>
+        <di:waypoint x="7145" y="348"/>
+        <di:waypoint x="7145" y="406"/>
+        <di:waypoint x="7230" y="406"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_40" bpmnElement="Flow_40">
+        <di:waypoint x="7255" y="381"/>
+        <di:waypoint x="7255" y="348"/>
+        <di:waypoint x="7381" y="348"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_41" bpmnElement="Flow_41">
+        <di:waypoint x="7255" y="431"/>
+        <di:waypoint x="7255" y="464"/>
+        <di:waypoint x="7381" y="464"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_42" bpmnElement="Flow_42">
+        <di:waypoint x="7469" y="379"/>
+        <di:waypoint x="7564" y="379"/>
+        <di:waypoint x="7564" y="970"/>
+        <di:waypoint x="7683" y="970"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_43" bpmnElement="Flow_43">
+        <di:waypoint x="7771" y="1004"/>
+        <di:waypoint x="7879" y="1004"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_44" bpmnElement="Flow_44">
+        <di:waypoint x="7557" y="464"/>
+        <di:waypoint x="7658" y="464"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_45" bpmnElement="Flow_45">
+        <di:waypoint x="7683" y="439"/>
+        <di:waypoint x="7683" y="406"/>
+        <di:waypoint x="7809" y="406"/>
+        <di:waypoint x="7809" y="348"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_46" bpmnElement="Flow_46">
+        <di:waypoint x="7708" y="464"/>
+        <di:waypoint x="7809" y="464"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_47" bpmnElement="Flow_47">
+        <di:waypoint x="7897" y="379"/>
+        <di:waypoint x="7992" y="379"/>
+        <di:waypoint x="7992" y="722"/>
+        <di:waypoint x="8111" y="722"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_48" bpmnElement="Flow_48">
+        <di:waypoint x="7897" y="495"/>
+        <di:waypoint x="7992" y="495"/>
+        <di:waypoint x="7992" y="1086"/>
+        <di:waypoint x="8111" y="1086"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_49" bpmnElement="Flow_49">
+        <di:waypoint x="8199" y="1120"/>
+        <di:waypoint x="8307" y="1120"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_50" bpmnElement="Flow_50">
+        <di:waypoint x="8199" y="756"/>
+        <di:waypoint x="8325" y="756"/>
+        <di:waypoint x="8325" y="789"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_51" bpmnElement="Flow_51">
+        <di:waypoint x="8350" y="814"/>
+        <di:waypoint x="8366" y="814"/>
+        <di:waypoint x="8366" y="756"/>
+        <di:waypoint x="8451" y="756"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_52" bpmnElement="Flow_52">
+        <di:waypoint x="8350" y="814"/>
+        <di:waypoint x="8366" y="814"/>
+        <di:waypoint x="8366" y="872"/>
+        <di:waypoint x="8451" y="872"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_53" bpmnElement="Flow_53">
+        <di:waypoint x="8627" y="756"/>
+        <di:waypoint x="8665" y="756"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_54" bpmnElement="Flow_54">
+        <di:waypoint x="8753" y="725"/>
+        <di:waypoint x="8848" y="725"/>
+        <di:waypoint x="8848" y="379"/>
+        <di:waypoint x="8967" y="379"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_55" bpmnElement="Flow_55">
+        <di:waypoint x="9055" y="348"/>
+        <di:waypoint x="9163" y="348"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_56" bpmnElement="Flow_56">
+        <di:waypoint x="8627" y="872"/>
+        <di:waypoint x="8735" y="872"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Assoc_1" bpmnElement="Assoc_1">
+        <di:waypoint x="407" y="164"/>
+        <di:waypoint x="407" y="214"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Assoc_2" bpmnElement="Assoc_2">
+        <di:waypoint x="2761" y="1151"/>
+        <di:waypoint x="2975" y="1094"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Assoc_3" bpmnElement="Assoc_3">
+        <di:waypoint x="4259" y="1464"/>
+        <di:waypoint x="4259" y="1526"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Assoc_4" bpmnElement="Assoc_4">
+        <di:waypoint x="4473" y="1270"/>
+        <di:waypoint x="4473" y="1326"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Assoc_5" bpmnElement="Assoc_5">
+        <di:waypoint x="5543" y="382"/>
+        <di:waypoint x="5543" y="438"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Assoc_6" bpmnElement="Assoc_6">
+        <di:waypoint x="6827" y="608"/>
+        <di:waypoint x="6827" y="630"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Assoc_7" bpmnElement="Assoc_7">
+        <di:waypoint x="1691" y="379"/>
+        <di:waypoint x="1691" y="440"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Assoc_8" bpmnElement="Assoc_8">
+        <di:waypoint x="1049" y="373"/>
+        <di:waypoint x="835" y="440"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
